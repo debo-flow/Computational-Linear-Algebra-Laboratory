@@ -1,11 +1,13 @@
 import numpy as np
 
+
 class Mesh1D:
     def __init__(self, L, nx):
         self.L = L
         self.nx = nx
         self.x = np.linspace(0, L, nx)
         self.dx = self.x[1] - self.x[0]
+
 
 class Mesh2D:
     def __init__(self, Lx, Ly, nx, ny):

@@ -1,6 +1,7 @@
 import numpy as np
 import sympy as sp
 from sympy.matrices.common import MatrixError
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 
 
@@ -60,9 +61,7 @@ class DiagonalizationEngine:
                 A_recon = P_mat @ D_mat @ P_inv
 
                 norm_A = float(np.linalg.norm(A.matrix, "fro"))
-                residual = float(
-                    np.linalg.norm(A.matrix - A_recon, "fro") / max(norm_A, 1e-15)
-                )
+                residual = float(np.linalg.norm(A.matrix - A_recon, "fro") / max(norm_A, 1e-15))
 
                 report["is_diagonalizable"] = True
                 report["P"] = MatrixEngine(P_mat)

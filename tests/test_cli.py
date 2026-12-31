@@ -23,7 +23,18 @@ def test_cli_info_returns_valid_json():
 
 
 def test_cli_matrix_operations():
-    for op in ("det", "inv", "rank", "svd", "qr", "lu", "cholesky", "eigen", "schur", "definiteness"):
+    for op in (
+        "det",
+        "inv",
+        "rank",
+        "svd",
+        "qr",
+        "lu",
+        "cholesky",
+        "eigen",
+        "schur",
+        "definiteness",
+    ):
         rc, out = _run_cli(["matrix", "--op", op, "-m", "4,1; 1,3"])
         assert rc == 0
         assert len(out.strip()) > 0

@@ -47,10 +47,18 @@ class FiniteDifferenceEngine:
         hess = np.zeros((n, n))
         for i in range(n):
             for j in range(n):
-                x_ij1 = np.array(x, dtype=float); x_ij1[i] += h; x_ij1[j] += h
-                x_ij2 = np.array(x, dtype=float); x_ij2[i] += h; x_ij2[j] -= h
-                x_ij3 = np.array(x, dtype=float); x_ij3[i] -= h; x_ij3[j] += h
-                x_ij4 = np.array(x, dtype=float); x_ij4[i] -= h; x_ij4[j] -= h
+                x_ij1 = np.array(x, dtype=float)
+                x_ij1[i] += h
+                x_ij1[j] += h
+                x_ij2 = np.array(x, dtype=float)
+                x_ij2[i] += h
+                x_ij2[j] -= h
+                x_ij3 = np.array(x, dtype=float)
+                x_ij3[i] -= h
+                x_ij3[j] += h
+                x_ij4 = np.array(x, dtype=float)
+                x_ij4[i] -= h
+                x_ij4[j] -= h
 
                 term1 = func(*x_ij1) - func(*x_ij2)
                 term2 = func(*x_ij3) - func(*x_ij4)

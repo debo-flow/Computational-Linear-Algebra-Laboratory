@@ -18,8 +18,16 @@ class SubspaceComparison:
                 "dim_intersection": 0,
             }
         if not basis_U or not basis_V:
-            dim_u = 0 if not basis_U else MatrixOperations.rank(SpanAnalyzer.assemble_matrix(basis_U), tol)
-            dim_v = 0 if not basis_V else MatrixOperations.rank(SpanAnalyzer.assemble_matrix(basis_V), tol)
+            dim_u = (
+                0
+                if not basis_U
+                else MatrixOperations.rank(SpanAnalyzer.assemble_matrix(basis_U), tol)
+            )
+            dim_v = (
+                0
+                if not basis_V
+                else MatrixOperations.rank(SpanAnalyzer.assemble_matrix(basis_V), tol)
+            )
             return {
                 "spans_same": False,
                 "dim_U": int(dim_u),

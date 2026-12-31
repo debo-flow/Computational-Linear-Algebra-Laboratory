@@ -85,9 +85,7 @@ def test_pde_mms_second_order_convergence():
     hs = []
     for nx in (11, 21, 41):
         mesh = Mesh1D(1.0, nx)
-        u_num = FiniteElementPDE.solve_poisson_1d(
-            mesh, lambda x: (np.pi**2) * np.sin(np.pi * x)
-        )
+        u_num = FiniteElementPDE.solve_poisson_1d(mesh, lambda x: (np.pi**2) * np.sin(np.pi * x))
         u_exact = np.sin(np.pi * mesh.x)
         errs.append(float(np.max(np.abs(u_num - u_exact))))
         hs.append(mesh.dx)

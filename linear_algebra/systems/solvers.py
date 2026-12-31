@@ -1,8 +1,10 @@
 import numpy as np
-import scipy.linalg as spla
 import sympy as sp
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
+
 from .system_model import LinearSystem
+
 
 class SystemSolvers:
     @staticmethod
@@ -17,7 +19,9 @@ class SystemSolvers:
     @staticmethod
     def least_squares(system: LinearSystem):
         if system.is_symbolic:
-            raise NotImplementedError("Least squares is currently supported for numerical matrices only.")
+            raise NotImplementedError(
+                "Least squares is currently supported for numerical matrices only."
+            )
         x, residuals, rank, s = np.linalg.lstsq(system.A.matrix, system.B.matrix, rcond=None)
         return MatrixEngine(x), residuals, rank, s
 
@@ -30,7 +34,7 @@ class SystemSolvers:
         solution_set = sp.linsolve((sym_A, sym_B))
         if not solution_set:
             raise ValueError("System is inconsistent. No parametric solution exists.")
-        
+
         # Convert finite set representation to a column vector MatrixEngine
         sol_tuple = list(solution_set)[0]
         sol_matrix = sp.Matrix(sol_tuple).T

@@ -1,4 +1,5 @@
 from linear_algebra.matrix.operations import MatrixOperations
+
 from .span_analysis import SpanAnalyzer
 
 

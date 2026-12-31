@@ -1,8 +1,10 @@
 import numpy as np
 import scipy.linalg as spla
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.orthogonality.gram_schmidt import GramSchmidtEngine
 from linear_algebra.vectors.vector_engine import VectorEngine
+
 from .educational import QREducational
 
 

@@ -1,6 +1,7 @@
 import numpy as np
-from linear_algebra.vectors.vector_engine import VectorEngine
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
+from linear_algebra.vectors.vector_engine import VectorEngine
 
 
 class InnerProductEngine:

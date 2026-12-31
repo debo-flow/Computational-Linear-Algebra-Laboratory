@@ -1,6 +1,8 @@
 import sympy as sp
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.vectors.vector_engine import VectorEngine
+
 
 class SubspaceAnalyzer:
     @staticmethod

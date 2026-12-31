@@ -65,8 +65,23 @@ def test_health_and_all_api_handlers_return_structured_payloads():
     res_opt = handle_optimization({"fn": "sphere", "x0": "2.0, -2.0"})
     assert len(res_opt["figures"]) == 1
 
-    for mode in ("poisson_2d", "heat_1d", "wave_1d", "fvm_advection", "fem_1d", "ode_ivp", "integration"):
-        res = handle_differential_eqs({"mode": mode, "nx": 15, "ny": 15, "expr": "sin(pi*x)*sin(pi*y)" if mode == "poisson_2d" else "sin(x) + 1"})
+    for mode in (
+        "poisson_2d",
+        "heat_1d",
+        "wave_1d",
+        "fvm_advection",
+        "fem_1d",
+        "ode_ivp",
+        "integration",
+    ):
+        res = handle_differential_eqs(
+            {
+                "mode": mode,
+                "nx": 15,
+                "ny": 15,
+                "expr": "sin(pi*x)*sin(pi*y)" if mode == "poisson_2d" else "sin(x) + 1",
+            }
+        )
         assert res["metrics"] and res["figures"]
 
 
@@ -81,9 +96,12 @@ def test_web_api_blocks_security_and_dos_inputs():
 
 
 def test_fastapi_testclient_smoke_if_installed():
-    if importlib.util.find_spec("fastapi") is None or (importlib.util.find_spec("httpx2") is None and importlib.util.find_spec("httpx") is None):
+    if importlib.util.find_spec("fastapi") is None or (
+        importlib.util.find_spec("httpx2") is None and importlib.util.find_spec("httpx") is None
+    ):
         return
     from fastapi.testclient import TestClient
+
     from web.server import app
 
     client = TestClient(app)

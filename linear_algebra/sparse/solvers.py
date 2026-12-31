@@ -1,5 +1,6 @@
 import inspect
 import time
+
 import numpy as np
 import scipy.sparse.linalg as spla
 
@@ -56,9 +57,7 @@ class SparseSolverEngine:
         return {
             "x": x,
             "status": (
-                "Converged"
-                if info == 0
-                else f"Failed/Max iterations reached (info={info})"
+                "Converged" if info == 0 else f"Failed/Max iterations reached (info={info})"
             ),
             "residual_norm": residual,
             "time_sec": end - start,

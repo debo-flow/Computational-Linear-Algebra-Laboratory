@@ -1,11 +1,12 @@
-import pytest
-from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.matrix.determinant_properties import DeterminantProperties
+from linear_algebra.matrix.matrix_engine import MatrixEngine
+
 
 def test_transpose_property():
     A = MatrixEngine([[3, 1], [2, 4]])
     is_valid, _, _, _ = DeterminantProperties.verify_transpose(A)
     assert is_valid is True
+
 
 def test_multiplication_property():
     A = MatrixEngine([[3, 1], [2, 4]])

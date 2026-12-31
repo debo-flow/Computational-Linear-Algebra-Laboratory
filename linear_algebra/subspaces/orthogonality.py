@@ -13,16 +13,12 @@ class SubspaceOrthogonality:
             return True, 0.0
 
         max_residual = 0.0
-        both_symbolic = all(u.is_symbolic for u in basis_U) and all(
-            v.is_symbolic for v in basis_V
-        )
+        both_symbolic = all(u.is_symbolic for u in basis_U) and all(v.is_symbolic for v in basis_V)
 
         for u in basis_U:
             for v in basis_V:
                 if both_symbolic:
-                    dot_val = sp.simplify(
-                        (sp.Matrix(u.vector).H * sp.Matrix(v.vector))[0, 0]
-                    )
+                    dot_val = sp.simplify((sp.Matrix(u.vector).H * sp.Matrix(v.vector))[0, 0])
                     mag = float(sp.Abs(dot_val.evalf()))
                     if mag > max_residual:
                         max_residual = mag
@@ -30,15 +26,11 @@ class SubspaceOrthogonality:
                         return False, mag
                 else:
                     u_arr = np.array(
-                        [complex(x) for x in u.vector]
-                        if u.is_symbolic
-                        else u.vector,
+                        [complex(x) for x in u.vector] if u.is_symbolic else u.vector,
                         dtype=complex,
                     ).reshape(-1)
                     v_arr = np.array(
-                        [complex(x) for x in v.vector]
-                        if v.is_symbolic
-                        else v.vector,
+                        [complex(x) for x in v.vector] if v.is_symbolic else v.vector,
                         dtype=complex,
                     ).reshape(-1)
                     dot_val = abs(np.vdot(u_arr, v_arr))

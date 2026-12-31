@@ -1,12 +1,13 @@
 import numpy as np
 
+
 class OptimizationEngine:
     @staticmethod
     def gradient_descent(grad_func, x0, lr=0.01, max_iter=100, tol=1e-6):
         """Standard Gradient Descent."""
         x = np.array(x0, dtype=float)
         history = [x.copy()]
-        for i in range(max_iter):
+        for _i in range(max_iter):
             g = grad_func(x)
             if np.linalg.norm(g) < tol:
                 return x, history, True
@@ -19,7 +20,7 @@ class OptimizationEngine:
         """Newton's Method for Optimization."""
         x = np.array(x0, dtype=float)
         history = [x.copy()]
-        for i in range(max_iter):
+        for _i in range(max_iter):
             g = grad_func(x)
             if np.linalg.norm(g) < tol:
                 return x, history, True

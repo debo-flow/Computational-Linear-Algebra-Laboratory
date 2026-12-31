@@ -22,9 +22,7 @@ class NumericalIntegration:
         x = np.linspace(a, b, n + 1)
         y = f(x)
         h = (b - a) / n
-        integral = (h / 3) * (
-            y[0] + 4 * np.sum(y[1:-1:2]) + 2 * np.sum(y[2:-2:2]) + y[-1]
-        )
+        integral = (h / 3) * (y[0] + 4 * np.sum(y[1:-1:2]) + 2 * np.sum(y[2:-2:2]) + y[-1])
         return float(integral), x, y
 
     @staticmethod
@@ -40,9 +38,7 @@ class NumericalIntegration:
     @staticmethod
     def adaptive_quadrature(f, a, b, epsabs=1e-8, epsrel=1e-8):
         """Adaptive Quadrature (via SciPy QUADPACK)."""
-        integral, abserr, info = spi.quad(
-            f, a, b, epsabs=epsabs, epsrel=epsrel, full_output=True
-        )
+        integral, abserr, info = spi.quad(f, a, b, epsabs=epsabs, epsrel=epsrel, full_output=True)
         return float(integral), float(abserr), int(info["neval"])
 
     @staticmethod

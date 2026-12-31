@@ -1,5 +1,7 @@
 import numpy as np
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
+
 from .classifier import DefinitenessClassifier
 
 

@@ -1,5 +1,6 @@
 import numpy as np
 import scipy.linalg as spla
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 
 
@@ -128,9 +129,7 @@ class MatrixFunctionEngine:
         w, V = spla.eig(mat)
         cond_V = float(np.linalg.cond(V))
         if not np.isfinite(cond_V) or cond_V > (1.0 / tol):
-            raise ValueError(
-                f"Matrix is defective or ill-conditioned (cond(V) = {cond_V:.2e})."
-            )
+            raise ValueError(f"Matrix is defective or ill-conditioned (cond(V) = {cond_V:.2e}).")
 
         if isinstance(scalar_func, str):
             str_map = {

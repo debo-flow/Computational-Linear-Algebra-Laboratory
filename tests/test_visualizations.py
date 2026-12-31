@@ -1,6 +1,6 @@
 import importlib
+
 import numpy as np
-import pytest
 import scipy.sparse as sps
 
 from linear_algebra.calculus.computational_graph.reverse_ad import Value
@@ -24,6 +24,7 @@ def test_all_visualization_modules_render_figures():
         return  # Plotly figures are fully exercised in Codespaces/CI with [all] extra
 
     import plotly.graph_objects as go
+
     from visualization.calculus_plots import plot_optimization_path
     from visualization.eigen_plots import plot_convergence_history, plot_eigenvalue_spectrum
     from visualization.generalized_eigen_plots import plot_generalized_eigenvalues
@@ -61,12 +62,20 @@ def test_all_visualization_modules_render_figures():
         plot_convergence_history([{"iter": 1, "residual": 1e-2}, {"iter": 2, "residual": 1e-5}]),
         plot_generalized_eigenvalues([{"status": "Finite", "eigenvalue": 2.0}]),
         plot_ode_time_series(np.linspace(0, 1, 5), np.ones((5, 2))),
-        plot_ode_phase_space(np.column_stack([np.cos(np.linspace(0, 1, 5)), np.sin(np.linspace(0, 1, 5))])),
+        plot_ode_phase_space(
+            np.column_stack([np.cos(np.linspace(0, 1, 5)), np.sin(np.linspace(0, 1, 5))])
+        ),
         plot_eigenvalue_mapping(np.array([1.0, 2.0]), np.exp([1.0, 2.0])),
         plot_optimization_path(lambda v: float(np.sum(v**2)), [[1.0, 1.0], [0.0, 0.0]]),
         plot_residual_history({"CG": [1.0, 1e-3, 1e-6]}),
-        plot_2d_optimization_trajectory(lambda v: (float(np.sum(v**2)), 2 * v, 2 * np.eye(2)), {"GD": [[1.0, 1.0], [0.0, 0.0]]}, bounds=((-2, 2), (-2, 2))),
-        plot_numerical_integration(lambda x: x**2, 0.0, 1.0, np.linspace(0, 1, 5), np.linspace(0, 1, 5) ** 2, "Trapezoid"),
+        plot_2d_optimization_trajectory(
+            lambda v: (float(np.sum(v**2)), 2 * v, 2 * np.eye(2)),
+            {"GD": [[1.0, 1.0], [0.0, 0.0]]},
+            bounds=((-2, 2), (-2, 2)),
+        ),
+        plot_numerical_integration(
+            lambda x: x**2, 0.0, 1.0, np.linspace(0, 1, 5), np.linspace(0, 1, 5) ** 2, "Trapezoid"
+        ),
         plot_ode_trajectories(np.linspace(0, 1, 5), np.ones((5, 2))),
         plot_pde_heatmap(np.linspace(0, 1, 5), np.linspace(0, 1, 5), np.ones((5, 5))),
         plot_pde_surface_2d(Mesh2D(1.0, 1.0, 5, 5), np.zeros((5, 5))),

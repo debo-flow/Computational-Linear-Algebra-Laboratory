@@ -6,6 +6,7 @@ import numpy as np
 import scipy.linalg as spla
 
 from linear_algebra.matrix.matrix_engine import MatrixEngine
+
 from .core import MatrixFunctionEngine
 
 

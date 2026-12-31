@@ -1,10 +1,11 @@
 import numpy as np
 import scipy.linalg as spla
 import sympy as sp
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.matrix.operations import MatrixOperations
-from linear_algebra.vectors.vector_engine import VectorEngine
 from linear_algebra.vector_spaces.basis import BasisAnalyzer
+from linear_algebra.vectors.vector_engine import VectorEngine
 
 
 class FundamentalSubspaces:
@@ -64,10 +65,7 @@ class FundamentalSubspaces:
 
         null_residual = 0.0
         if not A.is_symbolic and null_basis:
-            res_norms = [
-                float(np.linalg.norm(A.matrix @ np.array(v.vector)))
-                for v in null_basis
-            ]
+            res_norms = [float(np.linalg.norm(A.matrix @ np.array(v.vector))) for v in null_basis]
             null_residual = max(res_norms)
 
         return {

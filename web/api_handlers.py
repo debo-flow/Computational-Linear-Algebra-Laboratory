@@ -152,12 +152,12 @@ def handle_matrix_ops(payload: dict[str, Any]) -> dict[str, Any]:
     elif op == "hadamard":
         B = parse_matrix_input(B_str)
         C = AdvancedMatrixOperations.hadamard_product(A, B)
-        latex_blocks.append({"label": "A ∘ B", "latex": f"A \circ B = {C.to_latex()}"})
+        latex_blocks.append({"label": "A ∘ B", "latex": rf"A \circ B = {C.to_latex()}"})
         figures.append(_fig_to_dict(plot_matrix_heatmap(C, "Hadamard Product A ∘ B")))
     elif op == "kronecker":
         B = parse_matrix_input(B_str)
         C = AdvancedMatrixOperations.kronecker_product(A, B)
-        latex_blocks.append({"label": "A ⊗ B", "latex": f"A \otimes B = {C.to_latex()}"})
+        latex_blocks.append({"label": "A ⊗ B", "latex": rf"A \otimes B = {C.to_latex()}"})
         figures.append(_fig_to_dict(plot_matrix_heatmap(C, "Kronecker Product A ⊗ B")))
     elif op == "power":
         n = int(payload.get("power", 2))
@@ -175,16 +175,25 @@ def handle_matrix_ops(payload: dict[str, Any]) -> dict[str, Any]:
         C = MinorsCofactors.cofactor_matrix(A)
         adj = MinorsCofactors.adjugate(A)
         latex_blocks.append({"label": "Cofactor Matrix C", "latex": f"C = {C.to_latex()}"})
-        latex_blocks.append({"label": "Adjugate adj(A)", "latex": f"\operatorname{{adj}}(A) = {adj.to_latex()}"})
+        latex_blocks.append(
+            {"label": "Adjugate adj(A)", "latex": rf"\operatorname{{adj}}(A) = {adj.to_latex()}"}
+        )
         metrics.append({"label": "det(A)", "value": _fmt_scalar(det)})
         figures.append(_fig_to_dict(plot_matrix_heatmap(adj, "Adjugate Matrix adj(A)")))
     elif op == "transform_2d":
         if A.shape != (2, 2) or np.iscomplexobj(A.matrix):
-            raise ValueError("2D Geometric Transformation visualization requires a real 2×2 matrix.")
+            raise ValueError(
+                "2D Geometric Transformation visualization requires a real 2×2 matrix."
+            )
         det = MatrixOperations.determinant(A, tol)
         latex_blocks.append({"label": "Transformation Matrix A", "latex": f"A = {A.to_latex()}"})
         metrics.append({"label": "Area Scale |det(A)|", "value": f"{abs(det):.4g}"})
-        metrics.append({"label": "Orientation", "value": "Preserved" if det > 0 else ("Reversed" if det < 0 else "Collapsed")})
+        metrics.append(
+            {
+                "label": "Orientation",
+                "value": "Preserved" if det > 0 else ("Reversed" if det < 0 else "Collapsed"),
+            }
+        )
         figures.append(_fig_to_dict(plot_2d_transformation(A.matrix)))
     else:  # full analysis
         rep = SingularityAnalyzer.analyze(A, tol)
@@ -192,11 +201,15 @@ def handle_matrix_ops(payload: dict[str, Any]) -> dict[str, Any]:
         metrics.append({"label": "Rank", "value": str(rep["rank"])})
         metrics.append({"label": "Status", "value": rep["status"]})
         if "condition_number" in rep:
-            metrics.append({"label": "Condition Number κ₂", "value": _fmt_scalar(rep["condition_number"])})
+            metrics.append(
+                {"label": "Condition Number κ₂", "value": _fmt_scalar(rep["condition_number"])}
+            )
         if A.is_square():
             sign, logabs = MatrixOperations.slogdet(A)
             metrics.append({"label": "det(A)", "value": _fmt_scalar(rep["determinant"])})
-            metrics.append({"label": "log|det(A)|", "value": f"{logabs:.4g} (sign {_fmt_scalar(sign)})"})
+            metrics.append(
+                {"label": "log|det(A)|", "value": f"{logabs:.4g} (sign {_fmt_scalar(sign)})"}
+            )
         latex_blocks.append({"label": "Matrix A", "latex": f"A = {A.to_latex()}"})
         figures.append(_fig_to_dict(plot_matrix_heatmap(A, "Structure & Magnitude Heatmap")))
 
@@ -216,11 +229,13 @@ def handle_decompositions(payload: dict[str, Any]) -> dict[str, Any]:
 
     if method == "lu":
         res = LUEngine.compute_partial_pivot(A, tol)
-        latex_blocks.extend([
-            {"label": "Permutation P", "latex": f"P = {res['P'].to_latex()}"},
-            {"label": "Lower Triangular L", "latex": f"L = {res['L'].to_latex()}"},
-            {"label": "Upper Triangular U", "latex": f"U = {res['U'].to_latex()}"},
-        ])
+        latex_blocks.extend(
+            [
+                {"label": "Permutation P", "latex": f"P = {res['P'].to_latex()}"},
+                {"label": "Lower Triangular L", "latex": f"L = {res['L'].to_latex()}"},
+                {"label": "Upper Triangular U", "latex": f"U = {res['U'].to_latex()}"},
+            ]
+        )
         metrics.append({"label": "Rel. Recon Error", "value": f"{res['reconstruction_error']:.2e}"})
     elif method == "cholesky":
         res = CholeskyEngine.compute_cholesky(A, tol)
@@ -228,42 +243,60 @@ def handle_decompositions(payload: dict[str, Any]) -> dict[str, Any]:
         metrics.append({"label": "Rel. Recon Error", "value": f"{res['reconstruction_error']:.2e}"})
     elif method == "ldl":
         res = CholeskyEngine.compute_ldl(A, tol)
-        latex_blocks.extend([
-            {"label": "Permutation P", "latex": f"P = {res['P'].to_latex()}"},
-            {"label": "Lower Triangular L", "latex": f"L = {res['L'].to_latex()}"},
-            {"label": "Block Diagonal D", "latex": f"D = {res['D'].to_latex()}"},
-        ])
+        latex_blocks.extend(
+            [
+                {"label": "Permutation P", "latex": f"P = {res['P'].to_latex()}"},
+                {"label": "Lower Triangular L", "latex": f"L = {res['L'].to_latex()}"},
+                {"label": "Block Diagonal D", "latex": f"D = {res['D'].to_latex()}"},
+            ]
+        )
         metrics.append({"label": "Rel. Recon Error", "value": f"{res['reconstruction_error']:.2e}"})
     elif method in ("qr_householder", "qr_mgs2"):
         if method == "qr_mgs2":
             res = QREngine.compute_gram_schmidt_qr(A, method="mgs2", tol=tol)
         else:
             res = QREngine.compute_library_qr(A, mode="reduced", tol=tol)
-        latex_blocks.extend([
-            {"label": "Orthonormal Q", "latex": f"Q = {res['Q'].to_latex()}"},
-            {"label": "Upper Triangular R", "latex": f"R = {res['R'].to_latex()}"},
-        ])
+        latex_blocks.extend(
+            [
+                {"label": "Orthonormal Q", "latex": f"Q = {res['Q'].to_latex()}"},
+                {"label": "Upper Triangular R", "latex": f"R = {res['R'].to_latex()}"},
+            ]
+        )
         metrics.append({"label": "‖A − QR‖/‖A‖", "value": f"{res['reconstruction_error']:.2e}"})
         metrics.append({"label": "‖QᴴQ − I‖", "value": f"{res['orthogonality_error']:.2e}"})
     elif method == "pseudoinverse":
         A_plus = PseudoinverseEngine.compute(A, tol)
         checks = PseudoinverseEngine.verify_mp_conditions(A, A_plus, tol)
         latex_blocks.append({"label": "Moore–Penrose A⁺", "latex": f"A^+ = {A_plus.to_latex()}"})
-        metrics.append({"label": "All 4 MP Conditions", "value": "Valid" if checks["all_valid"] else "Failed"})
+        metrics.append(
+            {"label": "All 4 MP Conditions", "value": "Valid" if checks["all_valid"] else "Failed"}
+        )
         metrics.append({"label": "‖AA⁺A − A‖", "value": f"{checks['cond1_err']:.2e}"})
         metrics.append({"label": "‖A⁺AA⁺ − A⁺‖", "value": f"{checks['cond2_err']:.2e}"})
     else:  # svd + optional low-rank k
         k = int(payload.get("rank_k", 1))
         svd = SVDEngine.compute(A, full_matrices=False, tol=tol)
         approx = LowRankApproximation.truncate(A, k, tol=tol)
-        latex_blocks.extend([
-            {"label": "Left Singular Vectors U", "latex": f"U = {svd['U'].to_latex()}"},
-            {"label": "Right Singular Vectors Vᴴ", "latex": f"V^H = {svd['Vh'].to_latex()}"},
-            {"label": f"Rank-{approx['rank_k']} Approximation", "latex": f"A_{{{approx['rank_k']}}} = {approx['A_k'].to_latex()}"},
-        ])
+        latex_blocks.extend(
+            [
+                {"label": "Left Singular Vectors U", "latex": f"U = {svd['U'].to_latex()}"},
+                {"label": "Right Singular Vectors Vᴴ", "latex": f"V^H = {svd['Vh'].to_latex()}"},
+                {
+                    "label": f"Rank-{approx['rank_k']} Approximation",
+                    "latex": f"A_{{{approx['rank_k']}}} = {approx['A_k'].to_latex()}",
+                },
+            ]
+        )
         metrics.append({"label": "Numerical Rank", "value": str(svd["rank"])})
-        metrics.append({"label": "Condition Number κ₂", "value": _fmt_scalar(svd["condition_number"])})
-        metrics.append({"label": f"Rank-{approx['rank_k']} Energy", "value": f"{approx['retained_energy_ratio']*100:.2f}%"})
+        metrics.append(
+            {"label": "Condition Number κ₂", "value": _fmt_scalar(svd["condition_number"])}
+        )
+        metrics.append(
+            {
+                "label": f"Rank-{approx['rank_k']} Energy",
+                "value": f"{approx['retained_energy_ratio'] * 100:.2f}%",
+            }
+        )
         metrics.append({"label": "Eckart–Young Error", "value": f"{approx['abs_error_frob']:.4g}"})
         figures.append(_fig_to_dict(plot_singular_values(svd["S"], log_scale=True)))
         figures.append(_fig_to_dict(plot_energy_retention(svd["S"])))
@@ -284,41 +317,61 @@ def handle_systems(payload: dict[str, Any]) -> dict[str, Any]:
         is_ortho, ortho_res = SubspaceOrthogonality.verify_orthogonality(
             rep["row_space"]["basis"], rep["null_space"]["basis"], tol
         )
-        metrics.extend([
-            {"label": "Rank", "value": str(rep["rank"])},
-            {"label": "Nullity", "value": str(rep["nullity"])},
-            {"label": "Left Nullity", "value": str(rep["left_nullity"])},
-            {"label": "Row(A) ⊥ Null(A)", "value": f"{'Yes' if is_ortho else 'No'} ({ortho_res:.2e})"},
-            {"label": "Rank–Nullity", "value": "Verified" if rep["rank_nullity_domain"] else "Failed"},
-        ])
-        for name, key in [("Col(A) Basis", "col_space"), ("Row(A) Basis", "row_space"), ("Null(A) Basis", "null_space")]:
+        metrics.extend(
+            [
+                {"label": "Rank", "value": str(rep["rank"])},
+                {"label": "Nullity", "value": str(rep["nullity"])},
+                {"label": "Left Nullity", "value": str(rep["left_nullity"])},
+                {
+                    "label": "Row(A) ⊥ Null(A)",
+                    "value": f"{'Yes' if is_ortho else 'No'} ({ortho_res:.2e})",
+                },
+                {
+                    "label": "Rank–Nullity",
+                    "value": "Verified" if rep["rank_nullity_domain"] else "Failed",
+                },
+            ]
+        )
+        for name, key in [
+            ("Col(A) Basis", "col_space"),
+            ("Row(A) Basis", "row_space"),
+            ("Null(A) Basis", "null_space"),
+        ]:
             basis = rep[key]["basis"]
             if basis:
-                cols = np.column_stack([
-                    np.array([float(x) for x in v.vector]) if v.is_symbolic else v.vector
-                    for v in basis
-                ])
+                cols = np.column_stack(
+                    [
+                        np.array([float(x) for x in v.vector]) if v.is_symbolic else v.vector
+                        for v in basis
+                    ]
+                )
                 latex_blocks.append({"label": name, "latex": MatrixEngine(cols).to_latex()})
             else:
-                latex_blocks.append({"label": name, "latex": "\{\mathbf{0}\}"})
+                latex_blocks.append({"label": name, "latex": r"\{\mathbf{0}\}"})
     elif mode == "gram_schmidt":
         vecs = parse_vector_list(payload.get("vectors", "1,1,0 | 1,0,1 | 0,1,1"))
         gs = GramSchmidtEngine.compute(vecs, method="modified", tol=tol)
-        metrics.append({"label": "Orthonormal Vectors", "value": str(len(gs["orthonormal_vectors"]))})
+        metrics.append(
+            {"label": "Orthonormal Vectors", "value": str(len(gs["orthonormal_vectors"]))}
+        )
         metrics.append({"label": "Skipped (Dependent)", "value": str(gs["skipped_indices"])})
         metrics.append({"label": "Max Ortho Error", "value": f"{gs['orthogonality_error']:.2e}"})
         if gs["orthonormal_vectors"]:
             Q = np.column_stack([v.vector for v in gs["orthonormal_vectors"]])
-            latex_blocks.append({"label": "Orthonormal Basis Q", "latex": f"Q = {MatrixEngine(Q).to_latex()}"})
+            latex_blocks.append(
+                {"label": "Orthonormal Basis Q", "latex": f"Q = {MatrixEngine(Q).to_latex()}"}
+            )
     else:  # solve AX = B
         B = parse_matrix_input(payload.get("matrix_b", "8; -11; -3"))
         sys_model = LinearSystem(A, B)
         cls = SystemClassifier.classify(sys_model, tol)
-        metrics.extend([
-            {"label": "Classification", "value": cls["status"]},
-            {"label": "rank(A)", "value": str(cls["rank_A"])},
-            {"label": "rank([A|B])", "value": str(cls["rank_aug"])},
-        ])
+        metrics.extend(
+            [
+                {"label": "Classification", "value": cls["status"]},
+                {"label": "rank(A)", "value": str(cls["rank_A"])},
+                {"label": "rank([A|B])", "value": str(cls["rank_aug"])},
+            ]
+        )
         if cls["solution_type"] == "unique" and A.is_square():
             X = SystemSolvers.direct_solve(sys_model)
             _, _, res_norm = SystemVerification.compute_residual(sys_model, X)
@@ -328,8 +381,15 @@ def handle_systems(payload: dict[str, Any]) -> dict[str, Any]:
             qr_res = QRLeastSquares.solve(A, B, tol)
             if qr_res["status"] == "success":
                 X = qr_res["X"]
-                metrics.append({"label": "QR Least-Squares Residual", "value": f"{qr_res['overall_residual']:.4g}"})
-                latex_blocks.append({"label": "QR Least-Squares X̂", "latex": f"\hat{{X}} = {X.to_latex()}"})
+                metrics.append(
+                    {
+                        "label": "QR Least-Squares Residual",
+                        "value": f"{qr_res['overall_residual']:.4g}",
+                    }
+                )
+                latex_blocks.append(
+                    {"label": "QR Least-Squares X̂", "latex": rf"\hat{{X}} = {X.to_latex()}"}
+                )
             else:
                 X, res_norm, _ = PseudoinverseEngine.svd_least_squares(A, B, tol)
                 metrics.append({"label": "SVD Min-Norm Residual", "value": f"{res_norm:.4g}"})
@@ -357,31 +417,43 @@ def handle_spectral(payload: dict[str, Any]) -> dict[str, Any]:
 
     if mode == "schur":
         res = SchurDecomposition.compute(A, output="complex")
-        latex_blocks.extend([
-            {"label": "Upper Triangular T", "latex": f"T = {res['T'].to_latex()}"},
-            {"label": "Unitary Z", "latex": f"Z = {res['Z'].to_latex()}"},
-        ])
+        latex_blocks.extend(
+            [
+                {"label": "Upper Triangular T", "latex": f"T = {res['T'].to_latex()}"},
+                {"label": "Unitary Z", "latex": f"Z = {res['Z'].to_latex()}"},
+            ]
+        )
         metrics.append({"label": "‖A − ZTZᴴ‖/‖A‖", "value": f"{res['reconstruction_error']:.2e}"})
         metrics.append({"label": "‖ZᴴZ − I‖", "value": f"{res['unitarity_error']:.2e}"})
         figures.append(_fig_to_dict(plot_eigenvalue_spectrum(res["eigenvalues"])))
     elif mode == "definiteness":
         cls = DefinitenessClassifier.classify_via_eigenvalues(A, tol)
         sylv = SylvesterCriterion.analyze(A, tol, check_all_principal_minors=(A.rows <= 6))
-        metrics.extend([
-            {"label": "Classification", "value": cls["status"]},
-            {"label": "λ_min / λ_max", "value": f"{cls['lambda_min']:.4g} / {cls['lambda_max']:.4g}"},
-            {"label": "Leading Minors", "value": ", ".join(f"{m:.4g}" for m in sylv["leading_principal_minors"])},
-        ])
+        metrics.extend(
+            [
+                {"label": "Classification", "value": cls["status"]},
+                {
+                    "label": "λ_min / λ_max",
+                    "value": f"{cls['lambda_min']:.4g} / {cls['lambda_max']:.4g}",
+                },
+                {
+                    "label": "Leading Minors",
+                    "value": ", ".join(f"{m:.4g}" for m in sylv["leading_principal_minors"]),
+                },
+            ]
+        )
         if A.shape == (2, 2) and not np.iscomplexobj(A.matrix):
             figures.append(_fig_to_dict(plot_2d_quadratic_form(A.matrix)))
     elif mode == "generalized":
         B = parse_matrix_input(payload.get("matrix_b", "1,0; 0,0"))
         res = GeneralizedEigenEngine.compute_general(A, B, tol)
         for idx, item in enumerate(res, 1):
-            metrics.append({
-                "label": f"Mode {idx} ({item['status']})",
-                "value": f"λ={_fmt_scalar(item['eigenvalue'])} (res {item['residual']:.2e})",
-            })
+            metrics.append(
+                {
+                    "label": f"Mode {idx} ({item['status']})",
+                    "value": f"λ={_fmt_scalar(item['eigenvalue'])} (res {item['residual']:.2e})",
+                }
+            )
         figures.append(_fig_to_dict(plot_generalized_eigenvalues(res)))
     elif mode == "matrix_functions":
         fn = payload.get("func_name", "expm")
@@ -389,37 +461,59 @@ def handle_spectral(payload: dict[str, Any]) -> dict[str, Any]:
             out = MatrixFunctionEngine.compute_expm(A)
             latex_blocks.append({"label": "Matrix Exponential", "latex": f"e^A = {out.to_latex()}"})
             if A.rows == 2:
-                times, trajs = LinearODESolver.solve_trajectory(A, VectorEngine([1.0, 0.0]), t_max=6.28, steps=120)
+                times, trajs = LinearODESolver.solve_trajectory(
+                    A, VectorEngine([1.0, 0.0]), t_max=6.28, steps=120
+                )
                 figures.append(_fig_to_dict(plot_ode_time_series(times, trajs)))
                 figures.append(_fig_to_dict(plot_ode_phase_space(trajs)))
         elif fn == "logm":
             out, err = MatrixFunctionEngine.compute_logm(A)
-            latex_blocks.append({"label": "Principal Logarithm", "latex": f"\log(A) = {out.to_latex()}"})
+            latex_blocks.append(
+                {"label": "Principal Logarithm", "latex": rf"\log(A) = {out.to_latex()}"}
+            )
             metrics.append({"label": "‖exp(log(A)) − A‖/‖A‖", "value": f"{err:.2e}"})
         elif fn == "sqrtm":
             out, err = MatrixFunctionEngine.compute_sqrtm(A)
-            latex_blocks.append({"label": "Principal Square Root", "latex": f"A^{{1/2}} = {out.to_latex()}"})
+            latex_blocks.append(
+                {"label": "Principal Square Root", "latex": f"A^{{1/2}} = {out.to_latex()}"}
+            )
             metrics.append({"label": "‖√A² − A‖/‖A‖", "value": f"{err:.2e}"})
         else:
             out = MatrixFunctionEngine.compute_general(A, fn)
-            latex_blocks.append({"label": f"{fn}(A)", "latex": f"\operatorname{{{fn}}}(A) = {out.to_latex()}"})
+            latex_blocks.append(
+                {"label": f"{fn}(A)", "latex": rf"\operatorname{{{fn}}}(A) = {out.to_latex()}"}
+            )
     else:  # eigen + diagonalization + perturbation spectrum
         edata = EigenEngine.compute_eigen_data(A, tol)
         is_diag, _ = EigenDiagnostics.check_diagonalizability(A, edata)
         diag_rep = DiagonalizationEngine.diagonalize(A, tol)
-        pert = EigenSensitivity.perturbation_experiment(A, noise_mag=float(payload.get("noise", 1e-2)), seed=42)
+        pert = EigenSensitivity.perturbation_experiment(
+            A, noise_mag=float(payload.get("noise", 1e-2)), seed=42
+        )
         metrics.append({"label": "Diagonalizable", "value": "Yes" if is_diag else "Defective"})
         if diag_rep["condition_number"] is not None:
             metrics.append({"label": "Cond(P)", "value": _fmt_scalar(diag_rep["condition_number"])})
         for idx, item in enumerate(edata, 1):
-            metrics.append({
-                "label": f"λ_{idx}",
-                "value": f"{_fmt_scalar(item['eigenvalue'])} (AM={item['algebraic_multiplicity']}, GM={item['geometric_multiplicity']})",
-            })
+            metrics.append(
+                {
+                    "label": f"λ_{idx}",
+                    "value": f"{_fmt_scalar(item['eigenvalue'])} (AM={item['algebraic_multiplicity']}, GM={item['geometric_multiplicity']})",
+                }
+            )
         if diag_rep["is_diagonalizable"]:
-            latex_blocks.append({"label": "Eigenvector Matrix P", "latex": f"P = {diag_rep['P'].to_latex()}"})
-            latex_blocks.append({"label": "Diagonal Matrix D", "latex": f"D = {diag_rep['D'].to_latex()}"})
-        figures.append(_fig_to_dict(plot_eigenvalue_spectrum(pert["original_eigenvalues"], pert["perturbed_eigenvalues"])))
+            latex_blocks.append(
+                {"label": "Eigenvector Matrix P", "latex": f"P = {diag_rep['P'].to_latex()}"}
+            )
+            latex_blocks.append(
+                {"label": "Diagonal Matrix D", "latex": f"D = {diag_rep['D'].to_latex()}"}
+            )
+        figures.append(
+            _fig_to_dict(
+                plot_eigenvalue_spectrum(
+                    pert["original_eigenvalues"], pert["perturbed_eigenvalues"]
+                )
+            )
+        )
 
     return {"metrics": metrics, "latex_blocks": latex_blocks, "figures": figures}
 
@@ -439,11 +533,13 @@ def handle_calculus(payload: dict[str, Any]) -> dict[str, Any]:
         y = Value(vy, label="y")
         out = (x**2) * y + x.sin()
         out.backward()
-        metrics.extend([
-            {"label": "f(x, y) = x²y + sin(x)", "value": f"{out.data:.6g}"},
-            {"label": "∂f/∂x (Reverse AD)", "value": f"{x.grad:.6g}"},
-            {"label": "∂f/∂y (Reverse AD)", "value": f"{y.grad:.6g}"},
-        ])
+        metrics.extend(
+            [
+                {"label": "f(x, y) = x²y + sin(x)", "value": f"{out.data:.6g}"},
+                {"label": "∂f/∂x (Reverse AD)", "value": f"{x.grad:.6g}"},
+                {"label": "∂f/∂y (Reverse AD)", "value": f"{y.grad:.6g}"},
+            ]
+        )
         _, jvp = JVP_VJP_Engine.jvp_forward(lambda a, b: [a**2 * b + a.sin()], [vx, vy], [1.0, 0.0])
         metrics.append({"label": "JVP Check (e₁)", "value": f"{jvp[0]:.6g}"})
         figures.append(_fig_to_dict(plot_computational_graph(out)))
@@ -451,11 +547,17 @@ def handle_calculus(payload: dict[str, Any]) -> dict[str, Any]:
         X = parse_matrix_input(payload.get("matrix_x", "1,2; 3,4"))
         A = parse_matrix_input(payload.get("matrix_a", "1,0; 0,1"))
         res = MatrixCalculusIdentities.evaluate_identities(X, A)
-        latex_blocks.append({"label": "∂ tr(X) / ∂X", "latex": MatrixEngine(res["d_trX"]).to_latex()})
+        latex_blocks.append(
+            {"label": "∂ tr(X) / ∂X", "latex": MatrixEngine(res["d_trX"]).to_latex()}
+        )
         if isinstance(res["d_detX"], np.ndarray):
-            latex_blocks.append({"label": "∂ det(X) / ∂X", "latex": MatrixEngine(res["d_detX"]).to_latex()})
+            latex_blocks.append(
+                {"label": "∂ det(X) / ∂X", "latex": MatrixEngine(res["d_detX"]).to_latex()}
+            )
         if "d_trXtAX" in res:
-            latex_blocks.append({"label": "∂ tr(XᵀAX) / ∂X", "latex": MatrixEngine(res["d_trXtAX"]).to_latex()})
+            latex_blocks.append(
+                {"label": "∂ tr(XᵀAX) / ∂X", "latex": MatrixEngine(res["d_trXtAX"]).to_latex()}
+            )
     else:  # AST-safe symbolic gradient + Hessian
         expr_str = payload.get("expr", "x**2 * y + sin(z)")
         var_names = [v.strip() for v in payload.get("vars", "x,y,z").split(",") if v.strip()]
@@ -464,11 +566,13 @@ def handle_calculus(payload: dict[str, Any]) -> dict[str, Any]:
             syms = (syms,)
         expr, grad = SymbolicCalculusEngine.compute_gradient(expr_str, syms)
         _, hess = SymbolicCalculusEngine.compute_hessian(expr_str, syms)
-        latex_blocks.extend([
-            {"label": "Parsed Expression f", "latex": f"f = {sp.latex(expr)}"},
-            {"label": "Gradient ∇f", "latex": f"\nabla f = {sp.latex(grad)}"},
-            {"label": "Hessian H_f", "latex": f"H_f = {sp.latex(hess)}"},
-        ])
+        latex_blocks.extend(
+            [
+                {"label": "Parsed Expression f", "latex": f"f = {sp.latex(expr)}"},
+                {"label": "Gradient ∇f", "latex": f"\nabla f = {sp.latex(grad)}"},
+                {"label": "Hessian H_f", "latex": f"H_f = {sp.latex(hess)}"},
+            ]
+        )
         metrics.append({"label": "Parser", "value": "Bounded ASCII AST Whitelist (Zero eval)"})
 
     return {"metrics": metrics, "latex_blocks": latex_blocks, "figures": figures}
@@ -507,9 +611,11 @@ def handle_solvers(payload: dict[str, Any]) -> dict[str, Any]:
         {"label": "GMRES + ILU", "value": f"{len(h_ilu)} ({'OK' if info_ilu == 0 else 'Max'})"},
     ]
     figures = [
-        _fig_to_dict(plot_residual_history({
-            "CG": h_cg, "CG + Jacobi": h_jac, "GMRES": h_gmres, "GMRES + ILU": h_ilu
-        })),
+        _fig_to_dict(
+            plot_residual_history(
+                {"CG": h_cg, "CG + Jacobi": h_jac, "GMRES": h_gmres, "GMRES + ILU": h_ilu}
+            )
+        ),
         _fig_to_dict(plot_spy(A, f"Sparsity Pattern ({problem})")),
     ]
     return {"metrics": metrics, "latex_blocks": [], "figures": figures}
@@ -519,7 +625,9 @@ def handle_optimization(payload: dict[str, Any]) -> dict[str, Any]:
     from visualization.optimization_plots import plot_2d_optimization_trajectory
 
     fn_name = payload.get("fn", "rosenbrock")
-    x0 = np.array([float(v.strip()) for v in payload.get("x0", "-1.2, 1.0").split(",")], dtype=float)
+    x0 = np.array(
+        [float(v.strip()) for v in payload.get("x0", "-1.2, 1.0").split(",")], dtype=float
+    )
     fn_map = {
         "rosenbrock": (BenchmarkFunctions.rosenbrock, ((-2.0, 2.0), (-1.0, 3.0))),
         "himmelblau": (BenchmarkFunctions.himmelblau, ((-5.0, 5.0), (-5.0, 5.0))),
@@ -532,20 +640,34 @@ def handle_optimization(payload: dict[str, Any]) -> dict[str, Any]:
     x_adam, h_adam, c_adam = UnconstrainedOptimization.adam(fn, x0, lr=0.05, max_iter=400)
 
     metrics = [
-        {"label": "BFGS", "value": f"({x_bfgs[0]:.4f}, {x_bfgs[1]:.4f}) in {len(h_bfgs)-1} steps ({'OK' if c_bfgs else 'Max'})"},
-        {"label": "Newton", "value": f"({x_newt[0]:.4f}, {x_newt[1]:.4f}) in {len(h_newt)-1} steps ({'OK' if c_newt else 'Max'})"},
-        {"label": "Adam", "value": f"({x_adam[0]:.4f}, {x_adam[1]:.4f}) in {len(h_adam)-1} steps ({'OK' if c_adam else 'Max'})"},
+        {
+            "label": "BFGS",
+            "value": f"({x_bfgs[0]:.4f}, {x_bfgs[1]:.4f}) in {len(h_bfgs) - 1} steps ({'OK' if c_bfgs else 'Max'})",
+        },
+        {
+            "label": "Newton",
+            "value": f"({x_newt[0]:.4f}, {x_newt[1]:.4f}) in {len(h_newt) - 1} steps ({'OK' if c_newt else 'Max'})",
+        },
+        {
+            "label": "Adam",
+            "value": f"({x_adam[0]:.4f}, {x_adam[1]:.4f}) in {len(h_adam) - 1} steps ({'OK' if c_adam else 'Max'})",
+        },
     ]
     figures = [
-        _fig_to_dict(plot_2d_optimization_trajectory(
-            fn, {"BFGS": h_bfgs, "Newton": h_newt, "Adam": h_adam}, bounds=bounds
-        ))
+        _fig_to_dict(
+            plot_2d_optimization_trajectory(
+                fn, {"BFGS": h_bfgs, "Newton": h_newt, "Adam": h_adam}, bounds=bounds
+            )
+        )
     ]
     return {"metrics": metrics, "latex_blocks": [], "figures": figures}
 
 
 def handle_differential_eqs(payload: dict[str, Any]) -> dict[str, Any]:
-    from visualization.integration_ode_plots import plot_numerical_integration, plot_ode_trajectories
+    from visualization.integration_ode_plots import (
+        plot_numerical_integration,
+        plot_ode_trajectories,
+    )
     from visualization.pde_plots import plot_pde_evolution_1d, plot_pde_surface_2d
 
     mode = payload.get("mode", "poisson_2d")
@@ -559,25 +681,34 @@ def handle_differential_eqs(payload: dict[str, Any]) -> dict[str, Any]:
         n = max(2, int(payload.get("n", 40)))
         if n % 2 != 0:
             n += 1
-        f = lambda x: safe_eval_numeric(expr_str, {"x": x})
+
+        def f(x):
+            return safe_eval_numeric(expr_str, {"x": x})
+
         val_simp, nodes, y_vals = NumericalIntegration.simpsons_rule(f, a, b, n)
         val_gl, _, _ = NumericalIntegration.gauss_legendre(f, a, b, deg=12)
-        metrics.extend([
-            {"label": f"Simpson's 1/3 (n={n})", "value": f"{val_simp:.10f}"},
-            {"label": "Gauss–Legendre (deg=12)", "value": f"{val_gl:.10f}"},
-        ])
-        figures.append(_fig_to_dict(plot_numerical_integration(f, a, b, nodes, y_vals, "Simpson's 1/3 Rule")))
+        metrics.extend(
+            [
+                {"label": f"Simpson's 1/3 (n={n})", "value": f"{val_simp:.10f}"},
+                {"label": "Gauss–Legendre (deg=12)", "value": f"{val_gl:.10f}"},
+            ]
+        )
+        figures.append(
+            _fig_to_dict(plot_numerical_integration(f, a, b, nodes, y_vals, "Simpson's 1/3 Rule"))
+        )
     elif mode == "ode_ivp":
         method = payload.get("ode_method", "RK45")
         t_end = float(payload.get("t_end", 12.566))
         t, y, nfev = ODESolverIVP.adaptive_solve(
             lambda _t, st: [st[1], -st[0]], (0.0, t_end), [1.0, 0.0], method=method
         )
-        metrics.extend([
-            {"label": "Method", "value": method},
-            {"label": "RHS Evaluations", "value": str(nfev)},
-            {"label": "Final State y(T)", "value": f"({y[-1, 0]:.5f}, {y[-1, 1]:.5f})"},
-        ])
+        metrics.extend(
+            [
+                {"label": "Method", "value": method},
+                {"label": "RHS Evaluations", "value": str(nfev)},
+                {"label": "Final State y(T)", "value": f"({y[-1, 0]:.5f}, {y[-1, 1]:.5f})"},
+            ]
+        )
         figures.append(_fig_to_dict(plot_ode_trajectories(t, y, f"Harmonic Oscillator ({method})")))
     elif mode == "heat_1d":
         nx = min(max(int(payload.get("nx", 50)), 10), MAX_PDE_GRID)
@@ -587,7 +718,11 @@ def handle_differential_eqs(payload: dict[str, Any]) -> dict[str, Any]:
         )
         metrics.append({"label": "Scheme", "value": "Crank–Nicolson (Unconditionally Stable)"})
         metrics.append({"label": "Grid Nodes", "value": str(nx)})
-        figures.append(_fig_to_dict(plot_pde_evolution_1d(mesh, np.linspace(0, 0.5, 81), u_sol, "1D Heat Diffusion")))
+        figures.append(
+            _fig_to_dict(
+                plot_pde_evolution_1d(mesh, np.linspace(0, 0.5, 81), u_sol, "1D Heat Diffusion")
+            )
+        )
     elif mode == "wave_1d":
         nx = min(max(int(payload.get("nx", 80)), 10), MAX_PDE_GRID)
         mesh = Mesh1D(L=1.0, nx=nx)
@@ -596,7 +731,11 @@ def handle_differential_eqs(payload: dict[str, Any]) -> dict[str, Any]:
         )
         metrics.append({"label": "Scheme", "value": "Leapfrog Central Difference"})
         metrics.append({"label": "CFL", "value": f"{1.0 * (0.8 / 160) / mesh.dx:.3f} (≤ 1.0)"})
-        figures.append(_fig_to_dict(plot_pde_evolution_1d(mesh, np.linspace(0, 0.8, 161), u_sol, "1D Wave Propagation")))
+        figures.append(
+            _fig_to_dict(
+                plot_pde_evolution_1d(mesh, np.linspace(0, 0.8, 161), u_sol, "1D Wave Propagation")
+            )
+        )
     elif mode == "fvm_advection":
         nx = min(max(int(payload.get("nx", 80)), 10), MAX_PDE_GRID)
         mesh = Mesh1D(L=1.0, nx=nx)
@@ -606,7 +745,11 @@ def handle_differential_eqs(payload: dict[str, Any]) -> dict[str, Any]:
         mass_err = abs(float(np.sum(u_sol[-1, :]) - np.sum(u_sol[0, :])))
         metrics.append({"label": "Scheme", "value": "Upwind Finite Volume (Conservative)"})
         metrics.append({"label": "Mass Conservation Δ", "value": f"{mass_err:.2e}"})
-        figures.append(_fig_to_dict(plot_pde_evolution_1d(mesh, np.linspace(0, 0.5, 161), u_sol, "1D FVM Advection")))
+        figures.append(
+            _fig_to_dict(
+                plot_pde_evolution_1d(mesh, np.linspace(0, 0.5, 161), u_sol, "1D FVM Advection")
+            )
+        )
     elif mode == "fem_1d":
         nx = min(max(int(payload.get("nx", 41)), 5), MAX_PDE_GRID)
         mesh = Mesh1D(L=1.0, nx=nx)
@@ -614,7 +757,16 @@ def handle_differential_eqs(payload: dict[str, Any]) -> dict[str, Any]:
         max_err = float(np.max(np.abs(u_sol - np.sin(np.pi * mesh.x))))
         metrics.append({"label": "Scheme", "value": "P1 Galerkin FEM (-u'' = π² sin πx)"})
         metrics.append({"label": "Max Error vs Exact", "value": f"{max_err:.2e}"})
-        figures.append(_fig_to_dict(plot_pde_evolution_1d(mesh, np.array([0.0, 0.5, 1.0]), np.vstack([u_sol, u_sol, u_sol]), "1D FEM Solution")))
+        figures.append(
+            _fig_to_dict(
+                plot_pde_evolution_1d(
+                    mesh,
+                    np.array([0.0, 0.5, 1.0]),
+                    np.vstack([u_sol, u_sol, u_sol]),
+                    "1D FEM Solution",
+                )
+            )
+        )
     else:  # poisson_2d
         nx = min(max(int(payload.get("nx", 25)), 5), 60)
         ny = min(max(int(payload.get("ny", 25)), 5), 60)

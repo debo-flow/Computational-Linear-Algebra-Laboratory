@@ -1,5 +1,6 @@
 import numpy as np
 import sympy as sp
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.matrix.operations import MatrixOperations
 
@@ -12,11 +13,7 @@ class EigenDiagnostics:
         Sum of eigenvalues (with AM) = Trace(A)
         Product of eigenvalues (with AM) = Det(A)
         """
-        trace_A = (
-            sp.Matrix(A.matrix).trace()
-            if A.is_symbolic
-            else np.trace(A.matrix)
-        )
+        trace_A = sp.Matrix(A.matrix).trace() if A.is_symbolic else np.trace(A.matrix)
         det_A = MatrixOperations.determinant(A, tol)
 
         sum_eig = 0

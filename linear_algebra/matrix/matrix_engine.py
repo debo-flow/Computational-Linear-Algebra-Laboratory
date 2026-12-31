@@ -107,8 +107,5 @@ class MatrixEngine:
     def to_latex(self) -> str:
         if self.is_symbolic:
             return sp.latex(self.matrix)
-        lines = [
-            " & ".join(self._format_entry(val) for val in row)
-            for row in self.matrix
-        ]
+        lines = [" & ".join(self._format_entry(val) for val in row) for row in self.matrix]
         return "\\begin{bmatrix}\n" + " \\\\\n".join(lines) + "\n\\end{bmatrix}"

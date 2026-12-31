@@ -1,7 +1,9 @@
 import numpy as np
 import scipy.linalg as spla
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.vectors.vector_engine import VectorEngine
+
 
 class GeneralizedEigenEngine:
     @staticmethod
@@ -12,10 +14,10 @@ class GeneralizedEigenEngine:
         """
         if not A.is_square() or not B.is_square() or A.shape != B.shape:
             raise ValueError("A and B must be square matrices of the exact same dimensions.")
-            
+
         mat_A = np.array(A.matrix, dtype=complex if np.iscomplexobj(A.matrix) else float)
         mat_B = np.array(B.matrix, dtype=complex if np.iscomplexobj(B.matrix) else float)
-        
+
         try:
             # Use homogeneous_eigvals=True to return (alpha, beta) representation safely
             # w is shape (2, M): w[0] = alpha, w[1] = beta. lambda = alpha / beta.
@@ -37,7 +39,7 @@ class GeneralizedEigenEngine:
         for i in range(len(alpha)):
             a_val, b_val = alpha[i], beta[i]
             v = vr[:, i]
-            
+
             # Classification
             if abs(b_val) > tol:
                 eigval = a_val / b_val
@@ -46,26 +48,28 @@ class GeneralizedEigenEngine:
                 res_vec = mat_A @ v - eigval * (mat_B @ v)
                 residual = np.linalg.norm(res_vec)
             elif abs(a_val) > tol:
-                eigval = complex(float('inf'), 0)
+                eigval = complex(float("inf"), 0)
                 status = "Infinite (Singular B)"
                 # Residual for infinite: ||beta Av - alpha Bv|| = ||0 - alpha Bv|| = ||alpha Bv|| ~ 0
                 res_vec = b_val * (mat_A @ v) - a_val * (mat_B @ v)
                 residual = np.linalg.norm(res_vec)
             else:
-                eigval = complex(float('nan'), float('nan'))
+                eigval = complex(float("nan"), float("nan"))
                 status = "Indeterminate (0/0)"
                 res_vec = b_val * (mat_A @ v) - a_val * (mat_B @ v)
                 residual = np.linalg.norm(res_vec)
-                
-            results.append({
-                "alpha": a_val,
-                "beta": b_val,
-                "eigenvalue": eigval,
-                "status": status,
-                "eigenvector": VectorEngine(list(v)),
-                "residual": residual
-            })
-            
+
+            results.append(
+                {
+                    "alpha": a_val,
+                    "beta": b_val,
+                    "eigenvalue": eigval,
+                    "status": status,
+                    "eigenvector": VectorEngine(list(v)),
+                    "residual": residual,
+                }
+            )
+
         return results
 
     @staticmethod
@@ -76,36 +80,36 @@ class GeneralizedEigenEngine:
         """
         if not A.is_square() or not B.is_square() or A.shape != B.shape:
             raise ValueError("A and B must be square matrices of the exact same dimensions.")
-            
+
         mat_A = np.array(A.matrix, dtype=complex if np.iscomplexobj(A.matrix) else float)
         mat_B = np.array(B.matrix, dtype=complex if np.iscomplexobj(B.matrix) else float)
-        
+
         # Validation
         if not np.allclose(mat_A, mat_A.conj().T, atol=tol):
             raise ValueError("Matrix A must be Symmetric/Hermitian.")
         if not np.allclose(mat_B, mat_B.conj().T, atol=tol):
             raise ValueError("Matrix B must be Symmetric/Hermitian.")
-            
+
         try:
             # eigh handles the Cholesky factorization of B internally
             eigvals, vr = spla.eigh(mat_A, mat_B)
-        except spla.LinAlgError:
-            raise ValueError("Matrix B is not Positive-Definite. The Symmetric-Definite solver requires B > 0.")
-            
+        except spla.LinAlgError as err:
+            raise ValueError(
+                "Matrix B is not Positive-Definite. The Symmetric-Definite solver requires B > 0."
+            ) from err
+
         # Verify B-Orthogonality: V^H B V ≈ I
         V_H_B_V = vr.conj().T @ mat_B @ vr
-        b_ortho_error = np.linalg.norm(V_H_B_V - np.eye(A.rows), 'fro')
-        
+        b_ortho_error = np.linalg.norm(V_H_B_V - np.eye(A.rows), "fro")
+
         results = []
         for i, val in enumerate(eigvals):
             v = vr[:, i]
             res_vec = mat_A @ v - val * (mat_B @ v)
             residual = np.linalg.norm(res_vec)
-            
-            results.append({
-                "eigenvalue": val,
-                "eigenvector": VectorEngine(list(v)),
-                "residual": residual
-            })
-            
+
+            results.append(
+                {"eigenvalue": val, "eigenvector": VectorEngine(list(v)), "residual": residual}
+            )
+
         return results, b_ortho_error

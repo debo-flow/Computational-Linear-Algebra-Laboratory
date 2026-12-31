@@ -125,9 +125,8 @@ def safe_eval_numeric(
             return _NUM_UNARYOPS[type(node.op)](_visit(node.operand))
         if isinstance(node, ast.BinOp) and type(node.op) in _NUM_BINOPS:
             left, right = _visit(node.left), _visit(node.right)
-            if isinstance(node.op, ast.Pow):
-                if np.any(np.abs(right) > max_exponent):
-                    raise ValueError(f"Exponent exceeds safety bound ({max_exponent}).")
+            if isinstance(node.op, ast.Pow) and np.any(np.abs(right) > max_exponent):
+                raise ValueError(f"Exponent exceeds safety bound ({max_exponent}).")
             return _NUM_BINOPS[type(node.op)](left, right)
         if (
             isinstance(node, ast.Call)
@@ -159,9 +158,7 @@ def safe_to_sympy(
     """
     tree = _validate_ast(expr, max_len=max_len, max_nodes=max_nodes)
     allowed_syms = (
-        {name: sp.Symbol(name) for name in symbol_names}
-        if symbol_names is not None
-        else None
+        {name: sp.Symbol(name) for name in symbol_names} if symbol_names is not None else None
     )
 
     def _visit(node: ast.AST) -> sp.Expr:

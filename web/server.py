@@ -84,7 +84,11 @@ def run_stdlib_server(host: str = "0.0.0.0", port: int = 8000) -> None:
             if self.path == "/api/health":
                 self._send_json(200, handle_health())
                 return
-            rel = "index.html" if self.path in ("/", "") else self.path.removeprefix("/static/").lstrip("/")
+            rel = (
+                "index.html"
+                if self.path in ("/", "")
+                else self.path.removeprefix("/static/").lstrip("/")
+            )
             target = (STATIC_DIR / rel).resolve()
             if not str(target).startswith(str(STATIC_DIR.resolve())) or not target.is_file():
                 self.send_error(404, "Not Found")

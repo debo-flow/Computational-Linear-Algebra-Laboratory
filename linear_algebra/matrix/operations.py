@@ -1,5 +1,6 @@
 import numpy as np
 import sympy as sp
+
 from .matrix_engine import MatrixEngine
 
 
@@ -84,14 +85,10 @@ class MatrixOperations:
     def solve_system(A: MatrixEngine, b: MatrixEngine):
         """Solves Ax = b and provides consistency analysis."""
         if A.rows != b.rows or b.cols != 1:
-            raise ValueError(
-                "Invalid system: b must be a column vector matching A's row count."
-            )
+            raise ValueError("Invalid system: b must be a column vector matching A's row count.")
 
         aug_data = (
-            np.hstack((A.matrix, b.matrix))
-            if not A.is_symbolic
-            else A.matrix.row_join(b.matrix)
+            np.hstack((A.matrix, b.matrix)) if not A.is_symbolic else A.matrix.row_join(b.matrix)
         )
         Aug = MatrixEngine(aug_data, A.is_symbolic)
 
@@ -106,14 +103,10 @@ class MatrixOperations:
         }
 
         if rank_A < rank_Aug:
-            consistency_report["status"] = (
-                "No Solution (Inconsistent: rank(A) < rank([A|b]))"
-            )
+            consistency_report["status"] = "No Solution (Inconsistent: rank(A) < rank([A|b]))"
             return None, consistency_report
         elif rank_A == A.cols:
-            consistency_report["status"] = (
-                "Unique Solution (Consistent: rank(A) = rank([A|b]) = n)"
-            )
+            consistency_report["status"] = "Unique Solution (Consistent: rank(A) = rank([A|b]) = n)"
             if A.is_symbolic:
                 x = A.matrix.LUsolve(b.matrix)
                 return MatrixEngine(x, True), consistency_report

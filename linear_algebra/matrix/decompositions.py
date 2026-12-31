@@ -1,7 +1,9 @@
 import numpy as np
 import scipy.linalg as spla
 import sympy as sp
+
 from .matrix_engine import MatrixEngine
+
 
 class MatrixDecompositions:
     @staticmethod
@@ -12,11 +14,11 @@ class MatrixDecompositions:
             L, U, swaps = sp.Matrix(A.matrix).LUdecomposition()
             P = sp.eye(A.rows)
             # Reconstruct P matrix from swaps
-            for (i, j) in swaps:
+            for i, j in swaps:
                 P.row_swap(i, j)
             return MatrixEngine(P, True), MatrixEngine(L, True), MatrixEngine(U, True)
-        
-        # SciPy returns P, L, U such that A = P @ L @ U. 
+
+        # SciPy returns P, L, U such that A = P @ L @ U.
         P, L, U = spla.lu(A.matrix)
         return MatrixEngine(P), MatrixEngine(L), MatrixEngine(U)
 
@@ -27,15 +29,17 @@ class MatrixDecompositions:
             raise ValueError("Cholesky decomposition requires a square matrix.")
         if not A.is_symmetric():
             raise ValueError("Cholesky decomposition requires a symmetric/Hermitian matrix.")
-        
+
         try:
             if A.is_symbolic:
                 L = sp.Matrix(A.matrix).cholesky()
                 return MatrixEngine(L, True)
-            
+
             L = np.linalg.cholesky(A.matrix)
             return MatrixEngine(L)
-        except np.linalg.LinAlgError:
-            raise ValueError("Matrix is not positive-definite. Cholesky decomposition undefined.")
+        except np.linalg.LinAlgError as err:
+            raise ValueError(
+                "Matrix is not positive-definite. Cholesky decomposition undefined."
+            ) from err
         except ValueError as e:
-            raise ValueError(f"Symbolic Cholesky failed (likely not positive-definite): {e}")
+            raise ValueError(f"Symbolic Cholesky failed (likely not positive-definite): {e}") from e

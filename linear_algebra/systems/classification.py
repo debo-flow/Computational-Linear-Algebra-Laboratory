@@ -1,5 +1,7 @@
 from linear_algebra.matrix.operations import MatrixOperations
+
 from .system_model import LinearSystem
+
 
 class SystemClassifier:
     @staticmethod
@@ -26,5 +28,5 @@ class SystemClassifier:
             "rank_aug": rank_aug,
             "unknowns": n_vars,
             "status": status,
-            "solution_type": solution_type
+            "solution_type": solution_type,
         }

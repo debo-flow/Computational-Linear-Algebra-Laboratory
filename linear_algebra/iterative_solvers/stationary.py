@@ -2,6 +2,7 @@ import numpy as np
 import scipy.sparse as sps
 import scipy.sparse.linalg as spla
 
+
 class StationarySolvers:
     @staticmethod
     def _prepare_sparse(A):
@@ -15,15 +16,15 @@ class StationarySolvers:
         A = StationarySolvers._prepare_sparse(A)
         n = A.shape[0]
         x = np.zeros(n) if x0 is None else np.array(x0, dtype=float)
-        
+
         D = A.diagonal()
         if np.any(np.abs(D) < 1e-15):
             raise ValueError("Zero on diagonal detected. Jacobi iteration cannot proceed.")
-            
+
         R = A - sps.diags(D)
         b_norm = max(np.linalg.norm(b), 1e-15)
         history = []
-        
+
         for _ in range(maxiter):
             x_new = (b - R @ x) / D
             res = np.linalg.norm(b - A @ x_new)
@@ -40,13 +41,13 @@ class StationarySolvers:
         A = StationarySolvers._prepare_sparse(A)
         n = A.shape[0]
         x = np.zeros(n) if x0 is None else np.array(x0, dtype=float)
-        
-        L = sps.tril(A, format='csr')
-        U = sps.triu(A, k=1, format='csr')
-        
+
+        L = sps.tril(A, format="csr")
+        U = sps.triu(A, k=1, format="csr")
+
         b_norm = max(np.linalg.norm(b), 1e-15)
         history = []
-        
+
         for _ in range(maxiter):
             rhs = b - U @ x
             x_new = spla.spsolve_triangular(L, rhs, lower=True)

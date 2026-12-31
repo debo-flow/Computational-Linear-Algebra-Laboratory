@@ -1,8 +1,9 @@
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.matrix.operations import MatrixOperations
-from linear_algebra.systems.system_model import LinearSystem
 from linear_algebra.systems.solvers import SystemSolvers
+from linear_algebra.systems.system_model import LinearSystem
 from linear_algebra.vector_spaces.span_analysis import SpanAnalyzer
+
 
 class TransformationBasis:
     @staticmethod
@@ -13,15 +14,15 @@ class TransformationBasis:
         """
         P_B = SpanAnalyzer.assemble_matrix(basis_B)
         P_C = SpanAnalyzer.assemble_matrix(basis_C)
-        
+
         if A.cols != P_B.rows:
             raise ValueError("Domain basis dimensions do not match transformation domain.")
         if A.rows != P_C.rows:
             raise ValueError("Codomain basis dimensions do not match transformation codomain.")
-            
+
         # Transform basis B using standard matrix A
         AP_B = MatrixOperations.multiply(A, P_B)
-        
+
         # Solve P_C * X = A * P_B
         sys = LinearSystem(P_C, AP_B)
         if P_C.is_square():

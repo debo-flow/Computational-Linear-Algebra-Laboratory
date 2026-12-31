@@ -1,5 +1,5 @@
-import numpy as np
 import scipy.integrate as spi
+
 
 class ODESolverBVP:
     @staticmethod

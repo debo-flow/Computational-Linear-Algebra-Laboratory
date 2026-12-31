@@ -1,7 +1,10 @@
 from itertools import combinations
+
 import numpy as np
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.matrix.operations import MatrixOperations
+
 from .classifier import DefinitenessClassifier
 
 

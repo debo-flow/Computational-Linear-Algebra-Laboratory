@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 import sympy as sp
@@ -217,7 +217,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_mat.add_argument(
         "--op",
         required=True,
-        choices=["det", "inv", "rank", "svd", "qr", "lu", "cholesky", "eigen", "schur", "definiteness"],
+        choices=[
+            "det",
+            "inv",
+            "rank",
+            "svd",
+            "qr",
+            "lu",
+            "cholesky",
+            "eigen",
+            "schur",
+            "definiteness",
+        ],
     )
     p_mat.add_argument("--matrix", "-m", required=True, help="Matrix string e.g. '2,-1;-1,2'")
     p_mat.add_argument("--tol", type=float, default=1e-9)

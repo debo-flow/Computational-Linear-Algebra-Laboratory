@@ -1,6 +1,8 @@
 import numpy as np
 import scipy.linalg as spla
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
+
 
 class TriangularSolver:
     @staticmethod
@@ -28,9 +30,11 @@ class TriangularSolver:
         """
         P_mat = np.array(P.matrix)
         b_mat = np.array(b.matrix, dtype=complex if np.iscomplexobj(b.matrix) else float)
-        
+
         Pb = MatrixEngine(P_mat @ b_mat)
-        y = TriangularSolver.forward_substitution(L, Pb, unit_diagonal=True) # L in PA=LU has unit diag
+        y = TriangularSolver.forward_substitution(
+            L, Pb, unit_diagonal=True
+        )  # L in PA=LU has unit diag
         x = TriangularSolver.backward_substitution(U, y)
-        
+
         return x, y, Pb

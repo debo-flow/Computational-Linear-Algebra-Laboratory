@@ -1,7 +1,8 @@
-import numpy as np
 import sympy as sp
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.matrix.operations import MatrixOperations
+
 
 class SimilarityAnalyzer:
     @staticmethod
@@ -11,9 +12,9 @@ class SimilarityAnalyzer:
         """
         if not A.is_square() or not P.is_square() or A.shape != P.shape:
             raise ValueError("A and P must be square matrices of the exact same dimension.")
-        
+
         P_inv = MatrixOperations.inverse(P, tol)
-        
+
         if A.is_symbolic:
             B_sym = sp.Matrix(P_inv.matrix) @ sp.Matrix(A.matrix) @ sp.Matrix(P.matrix)
             return MatrixEngine(sp.simplify(B_sym), True), P_inv

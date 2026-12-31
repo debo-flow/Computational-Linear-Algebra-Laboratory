@@ -1,5 +1,6 @@
 import numpy as np
 import sympy as sp
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
 from linear_algebra.vectors.vector_engine import VectorEngine
 
@@ -20,13 +21,15 @@ class EigenEngine:
             for val, am, vecs in eigen_info:
                 basis = [VectorEngine(list(v), True) for v in vecs]
                 gm = len(basis)
-                report.append({
-                    "eigenvalue": val,
-                    "algebraic_multiplicity": int(am),
-                    "geometric_multiplicity": int(gm),
-                    "eigenvectors": basis,
-                    "is_defective": bool(gm < am),
-                })
+                report.append(
+                    {
+                        "eigenvalue": val,
+                        "algebraic_multiplicity": int(am),
+                        "geometric_multiplicity": int(gm),
+                        "eigenvectors": basis,
+                        "is_defective": bool(gm < am),
+                    }
+                )
         else:
             vals, vecs = np.linalg.eig(A.matrix)
             grouped = {}
@@ -54,12 +57,14 @@ class EigenEngine:
                     gm = 1
 
                 basis = [VectorEngine(list(v)) for v in v_list]
-                report.append({
-                    "eigenvalue": val,
-                    "algebraic_multiplicity": int(am),
-                    "geometric_multiplicity": int(gm),
-                    "eigenvectors": basis,
-                    "is_defective": bool(gm < am),
-                })
+                report.append(
+                    {
+                        "eigenvalue": val,
+                        "algebraic_multiplicity": int(am),
+                        "geometric_multiplicity": int(gm),
+                        "eigenvectors": basis,
+                        "is_defective": bool(gm < am),
+                    }
+                )
 
         return report

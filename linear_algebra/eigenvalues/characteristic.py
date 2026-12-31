@@ -1,6 +1,8 @@
 import numpy as np
 import sympy as sp
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
+
 
 class CharacteristicPolynomial:
     @staticmethod
@@ -11,9 +13,9 @@ class CharacteristicPolynomial:
         """
         if not A.is_square():
             raise ValueError("Characteristic polynomial requires a square matrix.")
-            
+
         if A.is_symbolic:
-            lam = sp.Symbol('lambda')
+            lam = sp.Symbol("lambda")
             poly = sp.Matrix(A.matrix).charpoly(lam)
             expr = poly.as_expr()
             roots = poly.all_roots()
@@ -23,14 +25,15 @@ class CharacteristicPolynomial:
             coeffs = np.poly(A.matrix)
             roots = np.roots(coeffs)
             return coeffs, roots, False
-            
+
     @staticmethod
     def format_numeric_poly(coeffs):
         """Formats numpy polynomial coefficients into a readable LaTeX string."""
         degree = len(coeffs) - 1
         terms = []
         for i, c in enumerate(coeffs):
-            if abs(c) < 1e-9: continue
+            if abs(c) < 1e-9:
+                continue
             power = degree - i
             term_str = f"{c:.4g}"
             if power == 0:

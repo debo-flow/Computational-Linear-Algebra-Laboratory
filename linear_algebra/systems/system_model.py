@@ -1,12 +1,16 @@
 import numpy as np
 import sympy as sp
+
 from linear_algebra.matrix.matrix_engine import MatrixEngine
+
 
 class LinearSystem:
     def __init__(self, A: MatrixEngine, B: MatrixEngine):
         """Initializes the linear system Ax = B."""
         if A.rows != B.rows:
-            raise ValueError(f"Dimension mismatch: Coefficient matrix A has {A.rows} equations, but right-hand side B has {B.rows}.")
+            raise ValueError(
+                f"Dimension mismatch: Coefficient matrix A has {A.rows} equations, but right-hand side B has {B.rows}."
+            )
         self.A = A
         self.B = B
         self.is_symbolic = A.is_symbolic or B.is_symbolic
