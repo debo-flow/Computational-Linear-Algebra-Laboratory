@@ -1,20 +1,29 @@
 import numpy as np
 import sympy as sp
 
+
 class VectorEngine:
     def __init__(self, data, is_symbolic=False):
-        self.is_symbolic = is_symbolic
-        self.vector = sp.Matrix(data) if is_symbolic else np.array(data, dtype=float).flatten()
-        self.dim = len(self.vector)
+        self.is_symbolic = bool(is_symbolic)
+        if self.is_symbolic:
+            self.vector = sp.Matrix(data)
+            self.dim = len(self.vector)
+        else:
+            raw = np.asarray(data)
+            dtype = complex if np.iscomplexobj(raw) else float
+            self.vector = np.asarray(raw, dtype=dtype).reshape(-1)
+            self.dim = int(self.vector.shape[0])
 
     def magnitude(self):
         if self.is_symbolic:
-            return sp.sqrt(self.vector.dot(self.vector))
-        return np.linalg.norm(self.vector)
+            return sp.sqrt((self.vector.H * self.vector)[0, 0])
+        return float(np.linalg.norm(self.vector))
 
     def normalize(self):
         mag = self.magnitude()
-        if float(mag) == 0:
+        if (self.is_symbolic and sp.simplify(mag) == 0) or (
+            not self.is_symbolic and float(mag) == 0.0
+        ):
             raise ValueError("Normalization undefined: Cannot normalize the zero vector.")
         if self.is_symbolic:
             return VectorEngine(self.vector / mag, True)
@@ -26,7 +35,9 @@ class VectorEngine:
             raise ValueError("Dot product undefined: Vectors must have the same dimension.")
         if u.is_symbolic or v.is_symbolic:
             return sp.Matrix(u.vector).dot(sp.Matrix(v.vector))
-        return np.dot(u.vector, v.vector)
+        if np.iscomplexobj(u.vector) or np.iscomplexobj(v.vector):
+            return complex(np.vdot(u.vector, v.vector))
+        return float(np.dot(u.vector, v.vector))
 
     @staticmethod
     def cross_product(u, v):

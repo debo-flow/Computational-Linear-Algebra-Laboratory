@@ -1,0 +1,50 @@
+name: CI Verification Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, CLI & Static Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - run: python -m pip install --upgrade pip && pip install -e ".[all,dev]"
+      - name: Ruff lint (including S307 eval ban)
+        run: ruff check linear_algebra visualization web tests
+      - name: Verify security, CLI, and Web API
+        run: pytest tests/test_security.py tests/test_cli.py tests/test_web_api.py
+
+  tests:
+    name: Test Matrix (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+      - run: python -m pip install --upgrade pip && pip install -e ".[all,dev]"
+      - name: Run full pytest suite with coverage
+        env:
+          MPLBACKEND: Agg
+        run: pytest --cov=linear_algebra --cov=visualization --cov=web --cov-report=term-missing --cov-report=xml:coverage-${{ matrix.python-version }}.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-py${{ matrix.python-version }}
+          path: coverage-${{ matrix.python-version }}.xml

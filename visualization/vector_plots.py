@@ -14,7 +14,7 @@ def plot_3d_vectors(vectors, labels=None):
             text=["", label],
             textposition="top center",
             line=dict(width=5),
-            marker=dict(size=[0, 5], symbol='arrow-up'),
+            marker=dict(size=[0, 5], symbol='diamond'),
             name=label
         ))
         

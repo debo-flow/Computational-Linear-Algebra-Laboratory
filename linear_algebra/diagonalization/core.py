@@ -1,6 +1,8 @@
 import numpy as np
 import sympy as sp
+from sympy.matrices.common import MatrixError
 from linear_algebra.matrix.matrix_engine import MatrixEngine
+
 
 class DiagonalizationEngine:
     @staticmethod
@@ -19,7 +21,7 @@ class DiagonalizationEngine:
             "P_inv": None,
             "residual": None,
             "condition_number": None,
-            "message": ""
+            "message": "",
         }
 
         if A.is_symbolic:
@@ -31,35 +33,44 @@ class DiagonalizationEngine:
                 report["D"] = MatrixEngine(D, True)
                 report["P_inv"] = MatrixEngine(P.inv(), True)
                 report["residual"] = 0.0
-                report["message"] = "Matrix is strictly diagonalizable over the exact symbolic field."
-            except sp.MatrixError:
+                report["message"] = (
+                    "Matrix is strictly diagonalizable over the exact symbolic field."
+                )
+            except (MatrixError, ValueError):
                 report["is_diagonalizable"] = False
-                report["message"] = "Matrix is defective. It does not possess a complete basis of eigenvectors."
+                report["message"] = (
+                    "Matrix is defective. It does not possess a complete basis of eigenvectors."
+                )
         else:
             vals, vecs = np.linalg.eig(A.matrix)
             P_mat = vecs
             D_mat = np.diag(vals)
 
-            # Condition number check to establish numerical diagonalizability
-            cond_P = np.linalg.cond(P_mat)
+            cond_P = float(np.linalg.cond(P_mat))
             report["condition_number"] = cond_P
 
-            if cond_P > (1 / tol):
+            if cond_P > (1.0 / tol):
                 report["is_diagonalizable"] = False
-                report["message"] = f"Matrix is numerically defective or ill-conditioned. Cond(P) = {cond_P:.2e}."
+                report["message"] = (
+                    f"Matrix is numerically defective or ill-conditioned. Cond(P) = {cond_P:.2e}."
+                )
             else:
-                P_inv = np.linalg.inv(P_mat)
+                # Solve P_mat @ X = I rather than forming blind inverse when possible
+                P_inv = np.linalg.solve(P_mat, np.eye(A.rows, dtype=P_mat.dtype))
                 A_recon = P_mat @ D_mat @ P_inv
-                
-                norm_A = np.linalg.norm(A.matrix, 'fro')
-                eps = 1e-15
-                residual = np.linalg.norm(A.matrix - A_recon, 'fro') / max(norm_A, eps)
+
+                norm_A = float(np.linalg.norm(A.matrix, "fro"))
+                residual = float(
+                    np.linalg.norm(A.matrix - A_recon, "fro") / max(norm_A, 1e-15)
+                )
 
                 report["is_diagonalizable"] = True
                 report["P"] = MatrixEngine(P_mat)
                 report["D"] = MatrixEngine(D_mat)
                 report["P_inv"] = MatrixEngine(P_inv)
                 report["residual"] = residual
-                report["message"] = f"Numerically diagonalizable. Normalized reconstruction residual: {residual:.2e}."
+                report["message"] = (
+                    f"Numerically diagonalizable. Normalized reconstruction residual: {residual:.2e}."
+                )
 
         return report

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computational Linear Algebra Laboratory</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">CLA</span>
+        <div>
+          <h1>Linear Algebra Lab</h1>
+          <p class="subtitle">FastAPI · Plotly · KaTeX</p>
+        </div>
+      </div>
+
+      <nav id="lab-nav" class="nav-list">
+        <button class="nav-btn active" data-studio="matrix">Matrix &amp; 2D Transforms</button>
+        <button class="nav-btn" data-studio="decompositions">LU · Cholesky · QR · SVD</button>
+        <button class="nav-btn" data-studio="systems">Systems &amp; Subspaces</button>
+        <button class="nav-btn" data-studio="spectral">Eigen · Schur · Definiteness</button>
+        <button class="nav-btn" data-studio="calculus">Calculus &amp; AutoDiff DAG</button>
+        <button class="nav-btn" data-studio="solvers">Sparse &amp; Krylov Solvers</button>
+        <button class="nav-btn" data-studio="optimization">Numerical Optimization</button>
+        <button class="nav-btn" data-studio="diffeq">Quadrature · ODEs · PDEs</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label class="tol-label" for="tol-slider">
+          Tolerance: <span id="tol-display">1e-9</span>
+        </label>
+        <input id="tol-slider" type="range" min="1" max="15" value="9" />
+        <a class="docs-link" href="/docs" target="_blank" rel="noreferrer">Open FastAPI Swagger /docs ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div>
+          <h2 id="studio-title">Matrix &amp; 2D Transforms</h2>
+          <p id="studio-desc" class="muted">Backward-stable matrix diagnostics, inverses, adjugates, and geometric mappings.</p>
+        </div>
+        <span id="status-pill" class="pill pill-ok">Ready</span>
+      </header>
+
+      <section id="controls-card" class="card controls-grid"></section>
+
+      <div id="error-banner" class="error-banner hidden"></div>
+
+      <section id="metrics-row" class="metrics-row"></section>
+      <section id="latex-row" class="latex-grid"></section>
+      <section id="figures-row" class="figures-grid"></section>
+    </main>
+  </div>
+</body>
+</html>

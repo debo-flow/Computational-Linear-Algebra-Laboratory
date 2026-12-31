@@ -19,7 +19,7 @@ class GeneralizedRayleighQuotient:
         den_val = den[0, 0]
         
         if abs(den_val) < tol:
-            raise ValueError("Denominator (x^H B x) is zero or numerically negligible. Generalized Rayleigh Quotient undefined.")
+            raise ValueError("Zero denominator (x^H B x) is zero or numerically negligible. Generalized Rayleigh Quotient undefined.")
             
         # Mathematically real if A, B are Hermitian
         is_hermitian_A = np.allclose(mat_A, mat_A.conj().T, atol=tol)
